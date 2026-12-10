@@ -1086,3 +1086,8 @@ BACKGROUNDS['dollhouse'] = Dollhouse
 from .bosch import Bosch  # noqa: E402
 
 BACKGROUNDS['bosch'] = Bosch
+
+# shipcomputer: green phosphor console of a deep-space tug (wireframe planetoid, terrain, motion tracker)
+from .shipcomp import SCENES as SHIPCOMP  # noqa: E402
+
+BACKGROUNDS.update(SHIPCOMP)

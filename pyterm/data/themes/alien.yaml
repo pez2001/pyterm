@@ -1,0 +1,25 @@
+name: alien
+description: "1979 sci-fi horror in deep space - the console of a towing ship, my own take on that look (no names, logos or creatures from the film). Green phosphor vector graphics: a wireframe planetoid with the ship's orbit, terrain scrolling toward you, a motion tracker whose ping lights up something that keeps coming closer, crew in hypersleep. Boots with the crew waking up. A failed command sounds EMERGENCY: red beacons, strobe, blips rushing in"
+palette: ['#020905', '#ff3a2a', '#46ff82', '#ffb030', '#3ab0a0', '#c070ff', '#6ae0c0', '#b8ffd0',
+          '#1e4a30', '#ff6a50', '#8cffb0', '#ffd070', '#70e0d0', '#e0a0ff', '#a0fff0', '#e8fff0']
+fg: '#7dffa8'
+bg: '#020905'
+bg_alpha: 0
+cursor: '#b8ffd0'
+cursor_style: block
+cursor_effects: [glow]
+bold_bright: true
+text_shadow: true
+font: builtin
+border: 16
+background: [shipcomputer]
+bg_dim: 0.7
+bg_params:
+  shipcomputer: {planet: true, terrain: true, tracker: true, blips: 1.0, alert: 1.0, speed: 1.0}
+letter_effect: decrypt
+delete_effect: derez
+alt_effects: typed
+crt: {scanlines: 0.3, vignette: 0.55, bloom: 0.6, phosphor: 0.5, flicker: 0.02, noise: 0.08, curvature: 0.06}
+sound: {pack: cyber, volume: 0.35}
+splash: hypersleep
+banner: "\n  SHIP COMPUTER READY.   crew status: hypersleep.   mind the motion tracker.\n\n"

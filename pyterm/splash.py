@@ -428,7 +428,124 @@ class Uplink(Splash):
                 surf.fill((0, 0, 0), (0, y, w, int(bar * k) + 1))
 
 
-SPLASHES = {'demo': DemoSplash, 'c64': C64Boot, 'c64_clean': C64Clean, 'uplink': Uplink, 'none': None}
+class Hypersleep(Splash):
+    """a deep-space tug waking its crew: the corridor lights clunk on one after another toward you, then the ship
+    computer reports in on green phosphor, line by line, and waits for its first instruction"""
+    name = 'hypersleep'
+    duration = 6.4
+    G, GM, GD = (70, 255, 130), (34, 150, 74), (14, 70, 34)
+    LINES = [('SHIP SYSTEMS', 'ONLINE'), ('LIFE SUPPORT', 'ONLINE'), ('REACTOR', 'NOMINAL'),
+             ('HYPERSLEEP CYCLE', 'ENDED'), ('CREW REVIVAL', 'IN PROGRESS'), ('COURSE', 'DIVERTED'),
+             ('REASON', 'SIGNAL OF UNKNOWN ORIGIN')]
+    T_LIGHTS, T_TEXT, T_LINE, T_WAIT, T_OFF = 0.25, 2.0, 0.38, 5.2, 5.9
+    N_LIGHTS = 7
+
+    def start(self):
+        self.said = set()
+
+    def _sfx(self, tag, kind, **kw):
+        if tag not in self.said:
+            self.said.add(tag)
+            if self.sound:
+                self.sound.play(kind, **kw)
+
+    def update(self, dt):
+        super().update(dt)
+        t = self.t
+        n = int((t - self.T_LIGHTS) / 0.22) + 1 if t >= self.T_LIGHTS else 0
+        for i in range(min(n, self.N_LIGHTS)):
+            self._sfx('light%d' % i, 'break', min_gap=0, vol=0.5)
+        if t >= self.T_TEXT:
+            for i in range(min(len(self.LINES), int((t - self.T_TEXT) / self.T_LINE) + 1)):
+                self._sfx('line%d' % i, 'key', pitch=10 + i * 3, min_gap=0)
+        if t >= self.T_WAIT:
+            self._sfx('wait', 'boot', min_gap=0)
+
+    def _text(self, surf, colored, x, y, s, rgb):
+        cw = self.font.cw
+        for i, c in enumerate(s):
+            if c != ' ':
+                surf.blit(colored(c, 0, False, rgb), (x + i * cw, y))
+
+    def _spill(self, w, h, level):
+        """soft light falling from a ceiling panel: bright at the top and the middle, fading out (cached)"""
+        key = (w, h, level)
+        cache = self.__dict__.setdefault('_spills', {})
+        g = cache.get(key)
+        if g is None:
+            ys = np.linspace(0, 1, max(1, h))[None, :]
+            xs = np.linspace(-1, 1, max(1, w))[:, None]
+            a = (1 - ys) ** 2 * np.clip(1 - np.abs(xs) * (0.6 + ys * 0.6), 0, 1) * (level / 8.0)
+            arr = np.stack([a * 40, a * 90, a * 62], -1).clip(0, 255).astype(np.uint8)
+            g = pygame.Surface((max(1, w), max(1, h)))
+            pygame.surfarray.blit_array(g, arr)
+            cache[key] = g
+        return g
+
+    def _corridor(self, surf, lit, fade):
+        """receding ceiling-light frames, the nearest ones light last"""
+        w, h = self.w, self.h
+        cx, cy = w // 2, int(h * 0.46)
+        for i in range(self.N_LIGHTS - 1, -1, -1):              # far to near
+            d = (i + 1.2) / (self.N_LIGHTS + 0.2)
+            hw, hh = int(w * 0.5 * d), int(h * 0.5 * d)
+            on = i < lit
+            frame = (int(26 * fade), int(60 * fade), int(40 * fade))
+            r = pygame.Rect(cx - hw, cy - hh, 2 * hw, 2 * hh)
+            pygame.draw.rect(surf, frame, r, max(1, int(3 * d)))
+            panel = pygame.Rect(cx - hw // 3, cy - hh + max(1, int(3 * d)), 2 * hw // 3, max(2, int(6 * d)))
+            if on:
+                v = fade * (0.75 + 0.25 * random.random()) if i == lit - 1 else fade
+                surf.fill((int(190 * v), int(255 * v), int(210 * v)), panel)
+                glow = self._spill(panel.w * 2, panel.h * 10, int(v * 8))
+                surf.blit(glow, (panel.x - panel.w // 2, panel.y), special_flags=pygame.BLEND_RGB_ADD)
+            else:
+                surf.fill((int(18 * fade), int(26 * fade), int(22 * fade)), panel)
+        pygame.draw.line(surf, (int(20 * fade), int(46 * fade), int(30 * fade)), (0, h - 1), (cx, cy), 1)
+        pygame.draw.line(surf, (int(20 * fade), int(46 * fade), int(30 * fade)), (w - 1, h - 1), (cx, cy), 1)
+
+    def draw(self, surf, colored):
+        w, h, t = self.w, self.h, self.t
+        cw, ch = self.font.cw, self.font.ch
+        surf.fill((1, 5, 3))
+        if t < self.T_TEXT + 0.5:                               # the lights come on toward you
+            lit = 0 if t < self.T_LIGHTS else min(self.N_LIGHTS, int((t - self.T_LIGHTS) / 0.22) + 1)
+            fade = 1.0 if t < self.T_TEXT else max(0.0, 1 - (t - self.T_TEXT) / 0.5)
+            self._corridor(surf, lit, fade)
+        if t >= self.T_TEXT:
+            width = 50
+            x0 = max(cw, (w - width * cw) // 2)
+            y0 = max(ch, int(h * 0.22))
+            head = 'SHIP COMPUTER  -  WAKE-UP PROTOCOL'
+            self._text(surf, colored, x0, y0, head[:int((t - self.T_TEXT) * 70)], self.G)
+            pygame.draw.line(surf, self.GD, (x0, y0 + ch + 3), (x0 + min(w - 2 * x0, width * cw), y0 + ch + 3))
+            for i, (what, state) in enumerate(self.LINES):
+                age = t - self.T_TEXT - (i + 1) * self.T_LINE
+                if age < 0:
+                    break
+                y = y0 + (i + 2) * (ch + 3)
+                lead = (what + ' ').ljust(24, '.') + ' '
+                shown = (lead + state)[:int(age * 130)]
+                self._text(surf, colored, x0, y, shown[:len(lead)], self.GM)
+                if len(shown) > len(lead):
+                    hot = i >= len(self.LINES) - 2
+                    self._text(surf, colored, x0 + len(lead) * cw, y, shown[len(lead):], (255, 176, 48) if hot else self.G)
+            if t >= self.T_WAIT:
+                y = y0 + (len(self.LINES) + 3) * (ch + 3)
+                msg = 'AWAITING INSTRUCTION'
+                self._text(surf, colored, x0, y, msg, self.G)
+                if int(t * 3) % 2 == 0:
+                    surf.fill(self.G, (x0 + (len(msg) + 1) * cw, y, cw, ch))
+        if t >= self.T_OFF:                                     # phosphor fades, the screen collapses to a line
+            k = min(1.0, (t - self.T_OFF) / (self.duration - self.T_OFF))
+            band = int(h * (1 - k) / 2)
+            surf.fill((0, 0, 0), (0, 0, w, h // 2 - band))
+            surf.fill((0, 0, 0), (0, h // 2 + band, w, h - (h // 2 + band)))
+            if k > 0.7:
+                surf.fill((int(60 * (1 - k) / 0.3), int(255 * (1 - k) / 0.3), int(130 * (1 - k) / 0.3)), (0, h // 2, w, 1))
+
+
+SPLASHES = {'demo': DemoSplash, 'c64': C64Boot, 'c64_clean': C64Clean, 'uplink': Uplink, 'hypersleep': Hypersleep, 'none': None}
 
 
 def make_splash(app):
