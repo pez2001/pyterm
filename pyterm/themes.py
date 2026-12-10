@@ -154,6 +154,8 @@ def load_theme(name_or_path) -> Theme:
     elif name_or_path:
         print('[pyterm] theme not found: %s' % name_or_path)
     t = Theme(_merge(DEFAULT_THEME, data))
+    if name_or_path and not path:
+        t['_missing'] = str(name_or_path)              # the app says so in the window, not only on the console
     normalize_cursor(t, data)
     t['_path'] = path
     if t['sound'].get('pack') is False:

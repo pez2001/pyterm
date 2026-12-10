@@ -83,5 +83,22 @@ class ShipComputerTests(unittest.TestCase):
         self.assertTrue(sp.done)
 
 
+
+class MissingThemeTests(unittest.TestCase):
+    def test_unknown_theme_is_flagged(self):
+        th = themes.load_theme('no-such-theme-xyz')
+        self.assertEqual(th.get('_missing'), 'no-such-theme-xyz')
+        self.assertIsNone(themes.load_theme('alien').get('_missing'))
+
+    def test_app_says_so_in_the_window(self):
+        from pyterm import app as appmod
+        from pyterm.config import build_config
+        appmod.App._demo_used = True
+        cfg, args = build_config(['--demo', '-t', 'no-such-theme-xyz', '--size', '640x400', '--gpu', 'false', '--no-sound'])
+        cfg['intro'] = False
+        app = appmod.App(cfg, args)
+        self.assertTrue(any('no-such-theme-xyz' in n[0] for n in app.notes), app.notes)
+
+
 if __name__ == '__main__':
     unittest.main()
