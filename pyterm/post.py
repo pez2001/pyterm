@@ -224,11 +224,31 @@ class Post:
             # one flat source index per destination pixel, rows first (the surface's memory order)
             self.cidx = np.ascontiguousarray((cy * w + cx).T).reshape(-1)
             self.cdead = np.flatnonzero(~np.broadcast_to(mask, (w, h)).T.reshape(-1))
+            # toward the edges the picture is squeezed, and nearest sampling jumps over a source column or row
+            # now and then - a 1-pixel stroke there vanishes ('1' loses its stem). Where a jump happens, blend in
+            # the skipped pixel (a few % of the screen, so this stays cheap).
+            dx = np.zeros((w, h), np.intp)
+            dy = np.zeros((w, h), np.intp)
+            dx[:-1] = (np.diff(cx, axis=0) >= 2)
+            dy[:, :-1] = (np.diff(cy, axis=1) >= 2)
+            fix = (dx | dy).astype(bool) & np.broadcast_to(mask, (w, h))
+            fx, fy = np.nonzero(fix)
+            sx0, sy0 = cx[fx, fy], cy[fx, fy]
+            sx1, sy1 = np.minimum(sx0 + dx[fx, fy], w - 1), np.minimum(sy0 + dy[fx, fy], h - 1)
+            self.cfix = fy * w + fx
+            self.cfix_src = (sy0 * w + sx0, sy0 * w + sx1, sy1 * w + sx0, sy1 * w + sx1)
             self.cbuf = None
         px = pygame.surfarray.pixels2d(vs).T
         if self.cbuf is None or self.cbuf.dtype != px.dtype:
             self.cbuf = np.empty(w * h, px.dtype)
-        np.take(px.reshape(-1), self.cidx, out=self.cbuf)
+        flat = px.reshape(-1)
+        np.take(flat, self.cidx, out=self.cbuf)
+        if len(self.cfix) and flat.dtype.itemsize == 4:
+            b8 = flat.view(np.uint8).reshape(-1, 4)
+            acc = b8[self.cfix_src[0]].astype(np.uint16)
+            for idx in self.cfix_src[1:]:
+                acc += b8[idx]
+            self.cbuf.view(np.uint8).reshape(-1, 4)[self.cfix] = (acc + 2) >> 2
         self.cbuf[self.cdead] = 0
         px[...] = self.cbuf.reshape(h, w)
         del px

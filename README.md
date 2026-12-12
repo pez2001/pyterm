@@ -141,10 +141,23 @@ dressed up like a 1992 demoscene production:
     fountain surge and the riders gallop, a **failed command makes hell flare up** (the Prince screams, the screen reddens
     and shakes), the bell wakes the owl, heavy output speeds everything up;
     `bg_params: {bosch: {speed: 1.0, fire: 1.0, souls: true, riders: 12}}`
+* **alien** — the console of a deep-space towing ship in a 1979 sci-fi horror film, my own take on that look
+  (`-t alien`; no names, logos or creatures from any film): green phosphor vector graphics, CRT glass
+  * a wireframe planetoid turning with the ship's dashed orbit around it, vector mountains scrolling toward you,
+    telemetry running up the left edge, a status band with ship time, crew in hypersleep, O2, hull and reactor,
+    input lamps that blink with your typing
+  * a **motion tracker** in the corner: a ping sweeps out every 1.5 s and lights up the blips it passes, with the
+    distance to the nearest one; something shows up now and then and creeps closer - more often when the terminal is busy
+  * a **failed command sounds EMERGENCY**: rotating red beacons, red strobe, the picture shakes, the tracker pings fast
+    and several blips rush in; a command that works shows COMMAND OK, the bell pings the tracker
+  * boot splash `hypersleep`: the corridor lights clunk on one after another, then the ship computer reports in
+    line by line and waits for its first instruction
+  * `bg_params: {shipcomputer: {planet: true, terrain: true, tracker: true, blips: 1.0, alert: 1.0, speed: 1.0}}`
+    (`blips: 0` = nothing ever shows up, `alert: 0` = no emergency)
 * **interlace** emulation (`crt: {interlace: 0.8}`): alternating fields + motion combing, theme `interlace`
 * backgrounds: plasma, fire (the chunky oldschool one: `bg_params: {fire: {chunk: 6, palette: classic|red|blue|green|purple, height: 1.0}}`, `style: doom` for the fine speckled fire), tunnel, starfield, copper bars (`bg_params: {copper: {speed: 1.0}}`), synthwave grid, matrix rain, metaballs, rasterwave,
   shadebobs, rotozoomer, twister, Amiga boing ball, vectorballs, parallax, platformer, invaders, weather, dollhouse, railway, settlers, discocity, neonsigns, watermirror, aquarium, spacestation, garden, pinball, c64load, beach, fireworks, christmas, halloween, easter,
-  autumn, sakura, winter, seasonal, stone, zeroday, bosch (all stackable)
+  autumn, sakura, winter, seasonal, stone, zeroday, bosch, shipcomputer (all stackable)
 * CRT stack: scanlines, vignette, bloom, phosphor afterglow, chromatic aberration, barrel curvature, flicker, noise, glitch
 * procedural sound packs (chime, typewriter, 8bit, glass, cyber): every key chimes, deletes blip, BEL rings
 * letter-writer output pacing: smart roll-out, authentic **baud rates** (300…115200), human typewriter
@@ -189,7 +202,7 @@ dressed up like a 1992 demoscene production:
   `python -m pyterm --demo -t c64 --record c64.gif --frames 300`
 * **smooth scrolling** (pixel-smooth output scroll + scrollback), **GPU presenter** (SDL2 renderer, vsync, GPU
   upscaling), **eco mode** (zero CPU when nothing moves), reduced fps when idle/unfocused, cached background rate
-* **boot splashes** are pluggable classes (`splash: demo | c64 | c64_clean | uplink | none`, `--splash NAME|random`, demo shell `splash c64`):
+* **boot splashes** are pluggable classes (`splash: demo | c64 | c64_clean | uplink | hypersleep | none`, `--splash NAME|random`, demo shell `splash c64`):
   the **c64** theme powers up like the breadbin — READY., `LOAD"$",8,1`, `LIST` with the disk directory,
   `LOAD"PYTERM",8,1` with loading stripes and a picture building up, `RUN` — and then uses only the real
   **320×200 text area inside the big C64 border**, in **80-column mode** with a 4×8 font like the C64's 80-column
@@ -210,6 +223,7 @@ dressed up like a 1992 demoscene production:
 | ![vaporwave](docs/media/vaporwave.png)<br>**vaporwave** | ![inferno](docs/media/inferno.png)<br>**inferno** |
 | ![gameboy](docs/media/gameboy.png)<br>**gameboy** | ![weather](docs/media/weather.png)<br>**weather** |
 | ![zeroday](docs/media/zeroday.png)<br>**zeroday** | ![bosch](docs/media/bosch.png)<br>**bosch** |
+| ![alien](docs/media/alien.png)<br>**alien** | |
 
 Regenerate them with `python tools/screenshots.py docs/media` and the video with `python tools/showcase.py docs/media/showcase.mp4`
 (zeroday hosts it - see the top of `tools/showcase.py`; the raw render is 1280x720, shrink it with

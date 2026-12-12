@@ -28,6 +28,7 @@ SHOTS = [
     ('weather', 'weather', 'weather', 5.0),
     ('zeroday', 'zeroday', 'hack', 3.0),
     ('bosch', 'bosch', 'lorem', 6.0),
+    ('alien', 'alien', 'lorem', 5.0),
 ]
 
 

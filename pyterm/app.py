@@ -402,6 +402,9 @@ class App:
     def apply_theme(self, theme, first=False):
         old = getattr(self, '_applied', None)
         self.theme = theme
+        if theme.get('_missing'):
+            self.notify("theme '%s' not found - using the default (pyterm --list shows the installed ones)"
+                        % theme['_missing'], 8)
         self._watch_file('theme', theme.get('_path'))
         if not first and not self.font_override:
             spec = theme.get('font') or 'builtin'

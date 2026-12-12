@@ -12,7 +12,7 @@ fg: '#d0d0d0'                          # default text color
 bg: '#000000'                          # default background
 bg_alpha: 255                          # 0 = text cells see-through to the background effect
 cell_bg_alpha: 170                     # cells with their own bg color (mc, htop, powerline); default 170 when bg_alpha < 255, else 255
-splash: demo                           # boot sequence: demo | c64 | c64_clean | uplink | none (+plugins, see pyterm/splash.py)
+splash: demo                           # boot sequence: demo | c64 | c64_clean | uplink | hypersleep | none (+plugins, see pyterm/splash.py)
 command_blocks: true                   # false = no command gutter / separator lines in this theme
 screen: null                           # fixed text grid like the original machine, e.g. C64:
                                        #   {cols: 40, rows: 25, border: [32, 36]}  (320x200 inside 384x272, scaled to fit)
@@ -37,7 +37,8 @@ background: [plasma]                   # stack: plasma fire tunnel starfield cop
                                        #        shadebobs rotozoom twister boing vectorballs parallax platformer invaders weather
                                        #        dollhouse railway settlers discocity neonsigns watermirror
                                        #        aquarium spacestation garden pinball c64load beach
-                                       #        fireworks christmas halloween easter autumn sakura winter seasonal stone zeroday bosch (+plugins)
+                                       #        fireworks christmas halloween easter autumn sakura winter seasonal stone zeroday bosch
+                                       #        shipcomputer (+plugins)
 bg_dim: 0.4                            # background brightness
 events:                                # shows on events (fireworks confetti lightning meteors lasers shockwave + plugins)
   success: fireworks style=willow      #   a command that ran >= notify_after seconds and succeeded / failed
@@ -57,6 +58,9 @@ bg_params: {tunnel: {color: [255, 80, 220]}, starfield: {count: 600},
                       callsign: 'ZERODAY//OS'},                   # home: your node [lat, lon]; rain 0 = off
             bosch: {speed: 1.0, fire: 1.0, souls: true, riders: 12}}  # speed: whole world; fire: burning city; souls: typed letters
                                        # float up as little souls; riders: how many circle the pool
+            # shipcomputer: {planet: true, terrain: true, tracker: true, blips: 1.0, alert: 1.0, speed: 1.0}
+            #   blips: how often something shows up on the motion tracker (0 = never); alert: emergency on a failed
+            #   command (0 = off)
 letter_effect: flame                   # none flame laser sand dissolve construction teleport fluid decrypt drop glitch pop
                                        # bump shoot puff neon chisel breach random (+plugins)
 delete_effect: shatter                 # none shatter dust burn melt rainbow bricks invader spark firework leaves snow petals crumble derez random (+plugins)
